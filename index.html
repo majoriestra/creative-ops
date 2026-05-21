@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creative Ops — Sistema de gestión del equipo creativo</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --p:#6C5CE7;--pl:#EDE9FF;--pm:#534AB7;
+  --t:#1D9E75;--tl:#E1F5EE;
+  --r:#E24B4A;--rl:#FCEBEB;
+  --a:#BA7517;--al:#FAEEDA;
+  --bg:#F8F8FA;--surface:#FFFFFF;--surface2:#F3F4F6;
+  --text:#1A1A2E;--text2:#6B7280;--text3:#9CA3AF;
+  --border:#E5E7EB;--border2:#D1D5DB;
+  --radius:8px;--radius-lg:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0F0F14;--surface:#1A1A24;--surface2:#22222E;
+    --text:#F0F0F8;--text2:#9CA3AF;--text3:#6B7280;
+    --border:#2D2D3D;--border2:#3D3D4D;
+    --pl:#2D2A4A;--pm:#AFA9EC;
+    --tl:#0D2E22;--rl:#2E1A1A;--al:#2E2010;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+.app{display:flex;height:100vh;overflow:hidden}
+/* SIDEBAR */
+.sidebar{width:220px;min-width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.sh{padding:18px 14px 12px;border-bottom:1px solid var(--border)}
+.logo{font-size:15px;font-weight:600;color:var(--text)}
+.logo span{color:var(--p)}
+.who-bar{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;background:var(--surface2);border-radius:var(--radius);cursor:pointer;border:1px solid var(--border)}
+.who-bar:hover{border-color:var(--border2)}
+.av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0}
+.wn{font-size:13px;font-weight:500;flex:1;color:var(--text)}
+.wr{font-size:11px;color:var(--text2)}
+.nav{padding:10px 8px;flex:1;overflow-y:auto}
+.ns{font-size:10px;color:var(--text3);padding:10px 8px 4px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--radius);cursor:pointer;font-size:13px;color:var(--text2);margin:1px 0;transition:all .12s}
+.ni:hover{background:var(--surface2);color:var(--text)}
+.ni.on{background:var(--pl);color:var(--pm);font-weight:500}
+.ni i{font-size:16px}
+.bdg{margin-left:auto;background:var(--rl);color:var(--r);font-size:10px;padding:2px 6px;border-radius:8px;font-weight:600}
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.tbar{padding:0 22px;height:52px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.ptitle{font-size:15px;font-weight:600;color:var(--text)}
+.tacts{display:flex;gap:8px}
+.btn{padding:7px 14px;border-radius:var(--radius);font-size:12px;cursor:pointer;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-family:inherit;display:flex;align-items:center;gap:6px;transition:all .12s;font-weight:500}
+.btn:hover{background:var(--surface2)}
+.btnp{background:var(--p);color:#fff;border-color:var(--p)}
+.btnp:hover{background:var(--pm)}
+.content{flex:1;overflow-y:auto;padding:20px 22px}
+/* VIEWS */
+.view{display:none}.view.on{display:block}
+/* KPI */
+.kgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
+.kcard{background:var(--surface2);border-radius:var(--radius);padding:14px 16px}
+.klbl{font-size:11px;color:var(--text2);margin-bottom:5px;font-weight:500}
+.kval{font-size:24px;font-weight:700}
+.kval.vp{color:var(--p)}.kval.vr{color:var(--r)}.kval.va{color:var(--a)}.kval.vt{color:var(--t)}
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:16px}
+.sh2{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.st{font-size:14px;font-weight:600;color:var(--text)}
+.sm{font-size:12px;color:var(--text2)}
+/* PROJECT CARDS */
+.pcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:13px 15px;margin-bottom:8px;cursor:pointer;transition:border-color .12s}
+.pcard:hover{border-color:var(--border2)}
+.pcard.urg{border-left:3px solid var(--r)}
+.pcard.med{border-left:3px solid var(--a)}
+.pcard.ok{border-left:3px solid var(--t)}
+.ptop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.pname{font-size:13px;font-weight:600;color:var(--text)}
+.pcli{font-size:11px;color:var(--text2);margin-top:2px}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chip{padding:2px 8px;border-radius:8px;font-size:10px;font-weight:600;white-space:nowrap}
+.cpp{background:var(--rl);color:#A32D2D}.cpm{background:var(--al);color:#854F0B}.cp3{background:var(--surface2);color:var(--text2)}
+.cs{background:var(--tl);color:#085041}.cm{background:var(--pl);color:var(--pm)}.cl{background:var(--al);color:#854F0B}.cx{background:var(--rl);color:#A32D2D}
+.cok{background:var(--tl);color:#085041}.cwarn{background:var(--al);color:#854F0B}.cdng{background:var(--rl);color:#A32D2D}
+.pmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pmeta span{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:3px}
+.dc{padding:2px 7px;border-radius:6px;font-size:10px;font-weight:600}
+.dc.dok{background:var(--tl);color:#085041}.dc.dwarn{background:var(--al);color:#854F0B}.dc.dred{background:var(--rl);color:#A32D2D}
+/* WORKLOAD */
+.wrow{display:grid;grid-template-columns:140px 50px 96px 1fr 66px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.wrow:last-child{border-bottom:none}
+.wname{font-size:13px;font-weight:600;color:var(--text)}
+.wrole{font-size:10px;color:var(--text2)}
+.pts{font-size:17px;font-weight:700;color:var(--p);text-align:center}
+.sbdg{padding:3px 10px;border-radius:8px;font-size:10px;font-weight:600;text-align:center}
+.sav{background:var(--tl);color:#085041}.sba{background:var(--pl);color:var(--pm)}.sbu{background:var(--al);color:#854F0B}.sol{background:var(--rl);color:#A32D2D}
+.bwrap{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.bfill{height:100%;border-radius:3px}
+/* FORM */
+.fi{border:1px solid var(--border2);border-radius:var(--radius);padding:8px 10px;font-size:13px;font-family:inherit;background:var(--surface);color:var(--text);width:100%}
+.fi:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 15%,transparent)}
+.fl{font-size:12px;color:var(--text2);margin-bottom:5px;display:block;font-weight:500}
+.fg{margin-bottom:13px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:48px;z-index:100}
+.modal{background:var(--surface);border-radius:var(--radius-lg);padding:22px;width:480px;border:1px solid var(--border);max-height:82vh;overflow-y:auto}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.mt{font-size:15px;font-weight:600;color:var(--text)}
+.xbtn{background:none;border:none;cursor:pointer;color:var(--text2);font-size:20px;line-height:1;padding:2px}
+.xbtn:hover{color:var(--text)}
+/* CALENDAR */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-head{font-size:11px;font-weight:600;color:var(--text2);text-align:center;padding:5px}
+.cal-day{min-height:56px;border:1px solid var(--border);border-radius:var(--radius);padding:5px;background:var(--surface);font-size:11px;cursor:pointer}
+.cal-day:hover{background:var(--surface2)}
+.cal-day.other{background:var(--surface2);opacity:.5}
+.cal-day.today{border-color:var(--p);border-width:2px}
+.cal-day.has-vac{background:var(--pl)}
+.cal-day.is-hol{background:var(--al)}
+.cal-day.has-dead{border-color:var(--r)}
+.cal-num{font-size:11px;font-weight:600;margin-bottom:3px;color:var(--text)}
+.cal-ev{font-size:9px;padding:1px 4px;border-radius:3px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* VAC */
+.vac-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border)}
+.vac-row:last-child{border-bottom:none}
+/* TABS */
+.tab-bar{display:flex;gap:2px;padding:3px;background:var(--surface2);border-radius:var(--radius);margin-bottom:14px}
+.tab{flex:1;padding:6px 8px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--text2);font-family:inherit;text-align:center;transition:all .12s}
+.tab.on{background:var(--surface);color:var(--p);border:1px solid var(--border);font-weight:600}
+/* MISC */
+.empty{text-align:center;padding:36px 16px;color:var(--text2);font-size:13px}
+.alert-i{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border-radius:var(--radius);margin-bottom:6px;background:var(--surface2);font-size:13px;color:var(--text)}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--p);color:#fff;padding:12px 18px;border-radius:var(--radius-lg);font-size:13px;font-weight:500;z-index:200;animation:slideup .3s ease}
+@keyframes slideup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+select.fi option{background:var(--surface);color:var(--text)}
+</style>
+</head>
+<body>
+
+<div class="app">
+<div class="sidebar">
+  <div class="sh">
+    <div class="logo"><span>Creative</span> Ops</div>
+    <div class="who-bar" onclick="showModal('user-modal')">
+      <div class="av" id="av-main" style="background:#6C5CE7">CV</div>
+      <div style="flex:1"><div class="wn" id="wn-main">Claudia V.</div><div class="wr" id="wr-main">Director Creativo</div></div>
+      <i class="ti ti-chevron-down" style="font-size:13px;color:var(--text2)"></i>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="ns">General</div>
+    <div class="ni on" onclick="go('dashboard',this)"><i class="ti ti-layout-dashboard"></i>Dashboard</div>
+    <div class="ni" onclick="go('projects',this)"><i class="ti ti-folders"></i>Proyectos <span class="bdg" id="nb-proj">0</span></div>
+    <div class="ni" onclick="go('workload',this)"><i class="ti ti-users"></i>Workload</div>
+    <div class="ni" onclick="go('traffic',this)"><i class="ti ti-calendar-week"></i>Traffic Board</div>
+    <div class="ns">Alertas</div>
+    <div class="ni" onclick="go('risk',this)"><i class="ti ti-alert-triangle" style="color:var(--r)"></i>At Risk <span class="bdg" id="nb-risk">0</span></div>
+    <div class="ni" onclick="go('feedback',this)"><i class="ti ti-message-dots"></i>Feedback pend. <span class="bdg" id="nb-fb">0</span></div>
+    <div class="ns">Equipo</div>
+    <div class="ni" onclick="go('vacations',this)"><i class="ti ti-beach"></i>Vacaciones</div>
+    <div class="ni" onclick="go('calendar',this)"><i class="ti ti-calendar"></i>Calendario</div>
+    <div class="ni" onclick="go('metrics',this)"><i class="ti ti-chart-bar"></i>Métricas</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="tbar">
+    <div class="ptitle" id="ptitle">Dashboard ejecutivo</div>
+    <div class="tacts">
+      <button class="btn" onclick="showModal('proj-modal')"><i class="ti ti-plus"></i>Nuevo proyecto</button>
+      <button class="btn" onclick="showModal('vac-modal')"><i class="ti ti-beach"></i>Pedir vacaciones</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <div class="view on" id="view-dashboard">
+      <div class="kgrid" id="kgrid"></div>
+      <div class="two-col">
+        <div>
+          <div class="sh2"><div class="st">Proyectos urgentes</div></div>
+          <div id="dash-urg"></div>
+        </div>
+        <div>
+          <div class="sh2"><div class="st">Carga — Directores Creativos</div></div>
+          <div class="card" id="dash-wl"></div>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="sh2"><div class="st">Vacaciones próximas (30 días)</div><button class="btn" style="font-size:11px;padding:4px 9px" onclick="showModal('vac-modal')"><i class="ti ti-plus"></i>Solicitar</button></div>
+        <div class="card" id="dash-vac"></div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="sh2"><div class="st">Alertas activas</div></div>
+        <div id="dash-alerts"></div>
+      </div>
+    </div>
+
+    <div class="view" id="view-projects">
+      <div style="display:flex;gap:8px;margin-bottom:14px;align-items:center">
+        <div class="tab-bar" style="margin-bottom:0;flex:1;max-width:380px">
+          <button class="tab on" onclick="fpj('all',this)">Todos</button>
+          <button class="tab" onclick="fpj('mine',this)">Mis proyectos</button>
+          <button class="tab" onclick="fpj('risk',this)">En riesgo</button>
+          <button class="tab" onclick="fpj('fb',this)">Feedback pend.</button>
+        </div>
+        <select class="fi" style="width:140px" onchange="fst(this.value)">
+          <option value="">Todos los estados</option>
+          <option>Active</option><option>On Hold</option><option>Delivered</option>
+        </select>
+      </div>
+      <div id="pj-list"></div>
+    </div>
+
+    <div class="view" id="view-workload">
+      <div class="two-col">
+        <div><div class="sh2"><div class="st">Directores Creativos</div></div><div class="card" id="wl-dc"></div></div>
+        <div><div class="sh2"><div class="st">Diseño Industrial</div></div><div class="card" id="wl-di"></div></div>
+      </div>
+      <div style="margin-top:2px;max-width:340px"><div class="sh2"><div class="st">Arte Final</div></div><div class="card" id="wl-af"></div></div>
+      <div style="margin-top:16px"><div class="sh2"><div class="st">Disponibilidad próximas 2 semanas</div></div><div class="card" id="wl-avail"></div></div>
+    </div>
+
+    <div class="view" id="view-traffic">
+      <div class="sh2"><div class="st">Semana actual</div><div class="sm" id="week-lbl"></div></div>
+      <div class="cal-grid" id="traffic-week" style="margin-bottom:20px"></div>
+      <div class="sh2"><div class="st">Entregas esta semana</div></div>
+      <div id="traffic-pjs"></div>
+    </div>
+
+    <div class="view" id="view-risk"><div id="risk-list"></div></div>
+    <div class="view" id="view-feedback"><div id="fb-list"></div></div>
+
+    <div class="view" id="view-vacations">
+      <div class="two-col">
+        <div>
+          <div class="sh2"><div class="st">Vacaciones registradas</div><button class="btn" style="font-size:11px;padding:4px 9px" onclick="showModal('vac-modal')"><i class="ti ti-plus"></i>Nueva</button></div>
+          <div class="card" id="vac-list"></div>
+        </div>
+        <div>
+          <div class="sh2"><div class="st">Impacto en proyectos activos</div></div>
+          <div class="card" id="vac-impact"></div>
+        </div>
+      </div>
+      <div style="margin-top:4px"><div class="sh2"><div class="st">Solapamientos de equipo</div></div><div class="card" id="vac-overlap"></div></div>
+    </div>
+
+    <div class="view" id="view-calendar">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <button class="btn" onclick="prevMonth()"><i class="ti ti-chevron-left"></i></button>
+        <div class="st" id="cal-month-lbl" style="flex:1;text-align:center;font-size:15px"></div>
+        <button class="btn" onclick="nextMonth()"><i class="ti ti-chevron-right"></i></button>
+      </div>
+      <div style="display:flex;gap:14px;font-size:11px;color:var(--text2);margin-bottom:10px">
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;background:var(--pl);border-radius:2px;display:inline-block"></span>Vacaciones</span>
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;background:var(--al);border-radius:2px;display:inline-block"></span>Festivo</span>
+        <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border:2px solid var(--r);border-radius:2px;display:inline-block"></span>Deadline</span>
+      </div>
+      <div class="cal-grid">
+        <div class="cal-head">Lun</div><div class="cal-head">Mar</div><div class="cal-head">Mié</div>
+        <div class="cal-head">Jue</div><div class="cal-head">Vie</div><div class="cal-head">Sáb</div><div class="cal-head">Dom</div>
+      </div>
+      <div class="cal-grid" id="cal-body" style="margin-top:4px"></div>
+    </div>
+
+    <div class="view" id="view-metrics">
+      <div class="kgrid" id="m-kgrid" style="grid-template-columns:repeat(4,1fr)"></div>
+      <div class="two-col" style="margin-top:4px">
+        <div class="card"><div class="sh2"><div class="st">Proyectos por complejidad</div></div><div id="m-chart"></div></div>
+        <div class="card"><div class="sh2"><div class="st">Carga por Director Creativo</div></div><div id="m-dc"></div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<div id="modal-root"></div>
+
+<script>
+const TEAM=[
+  {name:"Claudia V.",role:"Director Creativo",initials:"CV",color:"#6C5CE7",type:"dc"},
+  {name:"Marcos T.",role:"Director Creativo",initials:"MT",color:"#1D9E75",type:"dc"},
+  {name:"Ines F.",role:"Director Creativo",initials:"IF",color:"#993556",type:"dc"},
+  {name:"DC 4",role:"Director Creativo",initials:"D4",color:"#185FA5",type:"dc"},
+  {name:"Rodrigo S.",role:"Diseñador Industrial",initials:"RS",color:"#854F0B",type:"di"},
+  {name:"Elena M.",role:"Diseñadora Industrial",initials:"EM",color:"#3B6D11",type:"di"},
+  {name:"Pedro A.",role:"Arte Finalista",initials:"PA",color:"#993C1D",type:"af"},
+];
+const PTS={Small:1,Medium:2,Large:3,XL:4};
+const STAGES=["Brief Received","Creative Strategy","Concept Development","Design Development","Industrial Design","Presentation Building","Internal Review","Client Presentation","Client Feedback","Revisions","Approved","Final Art","Delivered"];
+const ACTIVE_STAGES=new Set(["Creative Strategy","Concept Development","Design Development","Industrial Design","Presentation Building","Internal Review","Client Presentation","Revisions","Final Art"]);
+const HOLIDAYS=["2025-01-01","2025-01-06","2025-04-18","2025-05-01","2025-05-02","2025-05-15","2025-08-15","2025-10-12","2025-11-01","2025-12-06","2025-12-08","2025-12-25","2026-01-01","2026-01-06","2026-04-03","2026-05-01","2026-05-02","2026-08-15","2026-10-12","2026-11-09","2026-12-06","2026-12-08","2026-12-25"];
+const MONTHS=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+
+const SAMPLE_PROJECTS=[
+  {id:1,name:"Coca-Cola Verano 2025",client:"Coca-Cola",account:"Sara M.",dc:"Claudia V.",di:"",di2:"",af:"",complexity:"Medium",priority:"P1",stage:"Presentation Building",risk:"High",status:"Active",deadline:"2025-06-10",rounds:1,fbPending:"Si",freelancer:"No",city:"MAD",notes:"Cliente muy exigente en timings"},
+  {id:2,name:"IKEA Showroom Madrid",client:"IKEA",account:"Luis G.",dc:"Marcos T.",di:"Rodrigo S.",di2:"",af:"",complexity:"Large",priority:"P2",stage:"Industrial Design",risk:"Medium",status:"Active",deadline:"2025-07-15",rounds:0,fbPending:"No",freelancer:"No",city:"MAD",notes:""},
+  {id:3,name:"L'Oreal Lanzamiento",client:"L'Oreal",account:"Ana P.",dc:"Claudia V.",di:"",di2:"",af:"Pedro A.",complexity:"Small",priority:"P3",stage:"Delivered",risk:"Low",status:"Delivered",deadline:"2025-05-10",rounds:2,fbPending:"No",freelancer:"No",city:"BOG",notes:"Cerrado OK"},
+  {id:4,name:"Telefonica Corporativo",client:"Telefonica",account:"Pedro R.",dc:"Ines F.",di:"Rodrigo S.",di2:"Elena M.",af:"",complexity:"XL",priority:"P1",stage:"Concept Development",risk:"High",status:"Active",deadline:"2025-06-27",rounds:0,fbPending:"No",freelancer:"Si",city:"MAD",notes:"Necesitamos freelancer"},
+  {id:5,name:"Zara Home Valencia",client:"Zara",account:"Sara M.",dc:"Marcos T.",di:"",di2:"Elena M.",af:"",complexity:"Medium",priority:"P3",stage:"Design Development",risk:"Low",status:"Active",deadline:"2025-07-20",rounds:0,fbPending:"No",freelancer:"No",city:"VAL",notes:""},
+];
+const SAMPLE_VACS=[
+  {id:1,name:"Rodrigo S.",start:"2025-06-23",end:"2025-06-27",type:"Vacaciones",approved:true,notes:"Semana de playa"},
+  {id:2,name:"Elena M.",start:"2025-07-07",end:"2025-07-18",type:"Vacaciones",approved:true,notes:""},
+  {id:3,name:"Claudia V.",start:"2025-08-04",end:"2025-08-15",type:"Vacaciones",approved:false,notes:"Pendiente aprobacion"},
+];
+
+function load(key,def){try{const v=localStorage.getItem('cops_'+key);return v?JSON.parse(v):def}catch{return def}}
+function save(key,val){try{localStorage.setItem('cops_'+key,JSON.stringify(val))}catch{}}
+
+let projects=load('projects',SAMPLE_PROJECTS);
+let vacations=load('vacations',SAMPLE_VACS);
+let CU=TEAM[0];
+let pfilt='all',psfilt='';
+let calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
+let nid=Math.max(...projects.map(p=>p.id),0)+1;
+let nvid=Math.max(...vacations.map(v=>v.id),0)+1;
+
+function sp(){save('projects',projects);save('vacations',vacations)}
+
+const today=()=>new Date().toISOString().split('T')[0];
+const dLeft=s=>{if(!s)return null;const a=new Date(s+'T00:00:00'),b=new Date();b.setHours(0,0,0,0);a.setHours(0,0,0,0);return Math.round((a-b)/864e5)};
+const dFmt=s=>{if(!s)return'';const d=new Date(s+'T00:00:00');return d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})};
+const isLoad=p=>ACTIVE_STAGES.has(p.stage)&&p.status==="Active";
+const inVac=(name,date)=>vacations.some(v=>v.name===name&&v.start<=date&&v.end>=date);
+const getWL=(name,type)=>{let pts=0,pjs=[];for(const p of projects){if(!isLoad(p))continue;const ok=(type==="dc"&&p.dc===name)||(type==="di"&&(p.di===name||p.di2===name))||(type==="af"&&p.af===name);if(ok){pts+=PTS[p.complexity]||0;pjs.push(p.name)}}return{pts,pjs}};
+const stInfo=pts=>pts>=8?{label:"Overloaded",cls:"sol"}:pts>=6?{label:"Busy",cls:"sbu"}:pts>=4?{label:"Balanced",cls:"sba"}:{label:"Available",cls:"sav"};
+const urgCls=p=>{const d=dLeft(p.deadline);if(p.risk==="High"||(d!==null&&d<=5))return"urg";if(d!==null&&d<=10)return"med";return"ok"};
+
+const chipC=c=>({Small:"cs",Medium:"cm",Large:"cl",XL:"cx"}[c]||"cp3");
+const chipP=p=>({P1:"cpp",P2:"cpm",P3:"cp3"}[p]||"cp3");
+const chipR=r=>({High:"cdng",Medium:"cwarn",Low:"cok"}[r]||"cp3");
+const dChip=d=>{if(d===null)return'';if(d<0)return`<span class="dc dred"><i class="ti ti-clock"></i> ${Math.abs(d)}d retraso</span>`;if(d<=3)return`<span class="dc dred">${d}d</span>`;if(d<=7)return`<span class="dc dwarn">${d}d</span>`;return`<span class="dc dok">${d}d</span>`};
+
+function pCard(p){
+  const d=dLeft(p.deadline);
+  const onVac=inVac(p.dc,today());
+  return`<div class="pcard ${urgCls(p)}" onclick="editProj(${p.id})">
+    <div class="ptop">
+      <div><div class="pname">${p.name}</div><div class="pcli">${p.client} &middot; ${p.account}</div></div>
+      <div class="chips"><span class="chip ${chipP(p.priority)}">${p.priority}</span><span class="chip ${chipC(p.complexity)}">${p.complexity}</span></div>
+    </div>
+    <div style="font-size:11px;color:var(--text2);display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <i class="ti ti-arrow-right"></i>${p.stage}
+      ${p.fbPending==="Si"?'<span class="chip cwarn" style="font-size:9px">FB pendiente</span>':''}
+      ${p.freelancer==="Si"?'<span class="chip cm" style="font-size:9px">Freelancer</span>':''}
+      ${onVac?'<span class="chip cdng" style="font-size:9px">DC de vacaciones</span>':''}
+      ${p.status==="Delivered"?'<span class="chip cok" style="font-size:9px">Entregado</span>':''}
+    </div>
+    <div class="pmeta">
+      <span><i class="ti ti-user"></i>${p.dc}</span>
+      ${p.di?`<span><i class="ti ti-building"></i>${p.di}</span>`:''}
+      ${p.af?`<span><i class="ti ti-palette"></i>${p.af}</span>`:''}
+      <span><i class="ti ti-map-pin"></i>${p.city}</span>
+      ${d!==null?dChip(d):''}
+      <span class="chip ${chipR(p.risk)}">${p.risk}</span>
+    </div>
+  </div>`;
+}
+
+function wRow(u,type){
+  const{pts,pjs}=getWL(u.name,type);
+  const st=stInfo(pts);
+  const pct=Math.min(100,Math.round(pts/6*100));
+  const bc=pts>=8?"#E24B4A":pts>=6?"#BA7517":pts>=4?"#6C5CE7":"#1D9E75";
+  const onVac=inVac(u.name,today());
+  return`<div class="wrow">
+    <div><div class="wname">${u.name}${onVac?'<span class="chip cm" style="font-size:9px;margin-left:5px">vac.</span>':''}</div><div class="wrole">${u.role}</div></div>
+    <div class="pts">${pts}</div>
+    <div><span class="sbdg ${st.cls}">${st.label}</span></div>
+    <div>
+      <div class="bwrap"><div class="bfill" style="width:${pct}%;background:${bc}"></div></div>
+      <div style="font-size:9px;color:var(--text3);margin-top:3px">${pjs.slice(0,2).join(', ')}${pjs.length>2?` +${pjs.length-2}`:''}</div>
+    </div>
+    <div style="font-size:11px;color:var(--text2);text-align:right">${pjs.length} proy.</div>
+  </div>`;
+}
+
+function renderDash(){
+  const act=projects.filter(p=>p.status==="Active");
+  const rsk=projects.filter(p=>p.risk==="High"&&p.status==="Active");
+  const fbs=projects.filter(p=>p.fbPending==="Si"&&p.status==="Active");
+  const ov=TEAM.filter(u=>{const{pts}=getWL(u.name,u.type);return pts>=8});
+  const now=today();
+  const in30=new Date(Date.now()+30*864e5).toISOString().split('T')[0];
+  const soon=vacations.filter(v=>v.start>=now&&v.start<=in30);
+
+  document.getElementById('kgrid').innerHTML=`
+    <div class="kcard"><div class="klbl">Proyectos activos</div><div class="kval vp">${act.length}</div></div>
+    <div class="kcard"><div class="klbl">En riesgo HIGH</div><div class="kval vr">${rsk.length}</div></div>
+    <div class="kcard"><div class="klbl">FB pendiente</div><div class="kval va">${fbs.length}</div></div>
+    <div class="kcard"><div class="klbl">Overloaded</div><div class="kval vr">${ov.length}</div></div>
+    <div class="kcard"><div class="klbl">Vac. prox. 30d</div><div class="kval va">${soon.length}</div></div>`;
+
+  document.getElementById('nb-proj').textContent=act.length;
+  document.getElementById('nb-risk').textContent=rsk.length;
+  document.getElementById('nb-fb').textContent=fbs.length;
+
+  const urg=projects.filter(p=>p.status==="Active"&&(p.risk==="High"||(dLeft(p.deadline)!==null&&dLeft(p.deadline)<=7))).slice(0,4);
+  document.getElementById('dash-urg').innerHTML=urg.length?urg.map(pCard).join(''):'<div class="empty"><i class="ti ti-check" style="font-size:22px;display:block;margin-bottom:8px"></i>Sin urgencias</div>';
+  document.getElementById('dash-wl').innerHTML=TEAM.filter(u=>u.type==="dc").map(u=>wRow(u,"dc")).join('');
+
+  const vs=vacations.filter(v=>v.start>=now&&v.start<=in30).sort((a,b)=>a.start.localeCompare(b.start));
+  document.getElementById('dash-vac').innerHTML=vs.length?vs.map(v=>{
+    const u=TEAM.find(x=>x.name===v.name);
+    const pj=projects.filter(p=>p.status==="Active"&&(p.dc===v.name||p.di===v.name||p.di2===v.name||p.af===v.name));
+    return`<div class="vac-row">
+      <div class="av" style="background:${u?.color||'#888'};width:30px;height:30px;font-size:10px">${u?.initials||'?'}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)">${v.name} &mdash; ${v.type}${!v.approved?'<span class="chip cdng" style="font-size:9px;margin-left:5px">Pendiente</span>':''}</div>
+      <div style="font-size:11px;color:var(--text2)">${dFmt(v.start)} &rarr; ${dFmt(v.end)}${v.notes?` &middot; ${v.notes}`:''}</div></div>
+      <span class="chip ${pj.length>0?'cwarn':'cok'}">${pj.length} proy. activos</span>
+    </div>`;
+  }).join(''):'<div class="empty">Sin vacaciones en los proximos 30 dias</div>';
+
+  const alerts=[];
+  for(const p of projects){
+    if(p.status!=="Active")continue;
+    const d=dLeft(p.deadline);
+    if(d!==null&&d<0)alerts.push({i:"ti-clock",c:"var(--r)",t:`<b>${p.name}</b> lleva ${Math.abs(d)} dias de retraso`});
+    else if(d!==null&&d<=3)alerts.push({i:"ti-alert-triangle",c:"var(--r)",t:`<b>${p.name}</b> &mdash; deadline en ${d} dias`});
+    if(p.rounds>=3)alerts.push({i:"ti-message-dots",c:"var(--a)",t:`<b>${p.name}</b> lleva ${p.rounds} rondas de feedback`});
+    if(p.freelancer==="Si")alerts.push({i:"ti-user-plus",c:"var(--p)",t:`<b>${p.name}</b> necesita freelancer`});
+    if(!p.dc)alerts.push({i:"ti-user-off",c:"var(--r)",t:`<b>${p.name}</b> no tiene Director Creativo asignado`});
+  }
+  for(const v of vs){
+    const pj=projects.filter(p=>p.status==="Active"&&(p.dc===v.name||p.di===v.name||p.di2===v.name));
+    if(pj.length>0)alerts.push({i:"ti-beach",c:"var(--a)",t:`<b>${v.name}</b> entra de vacaciones el ${dFmt(v.start)} &mdash; ${pj.length} proyecto${pj.length>1?'s':''} activo${pj.length>1?'s':''}`});
+  }
+  document.getElementById('dash-alerts').innerHTML=alerts.slice(0,6).map(a=>`<div class="alert-i"><i class="ti ${a.i}" style="color:${a.c};font-size:16px;flex-shrink:0"></i><span>${a.t}</span></div>`).join('')||'<div class="empty">Sin alertas activas</div>';
+}
+
+function renderProjects(){
+  let f=projects;
+  if(pfilt==='mine')f=f.filter(p=>p.dc===CU.name||p.di===CU.name||p.di2===CU.name||p.af===CU.name);
+  if(pfilt==='risk')f=f.filter(p=>p.risk==="High"&&p.status==="Active");
+  if(pfilt==='fb')f=f.filter(p=>p.fbPending==="Si");
+  if(psfilt)f=f.filter(p=>p.status===psfilt);
+  document.getElementById('pj-list').innerHTML=f.length?f.map(pCard).join(''):'<div class="empty">No hay proyectos que coincidan con el filtro</div>';
+}
+
+function renderWorkload(){
+  document.getElementById('wl-dc').innerHTML=TEAM.filter(u=>u.type==="dc").map(u=>wRow(u,"dc")).join('');
+  document.getElementById('wl-di').innerHTML=TEAM.filter(u=>u.type==="di").map(u=>wRow(u,"di")).join('');
+  document.getElementById('wl-af').innerHTML=TEAM.filter(u=>u.type==="af").map(u=>wRow(u,"af")).join('');
+  const now=today();
+  const in2w=new Date(Date.now()+14*864e5).toISOString().split('T')[0];
+  document.getElementById('wl-avail').innerHTML=TEAM.map(u=>{
+    const onNow=vacations.some(v=>v.name===u.name&&v.start<=now&&v.end>=now);
+    const soon=vacations.some(v=>v.name===u.name&&v.start>now&&v.start<=in2w);
+    const{pts}=getWL(u.name,u.type);
+    const st=onNow?{label:"De vacaciones",cls:"sba"}:soon?{label:"Entra pronto vac.",cls:"sbu"}:stInfo(pts);
+    return`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)">
+      <div class="av" style="background:${u.color};width:28px;height:28px;font-size:10px">${u.initials}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)">${u.name}</div><div style="font-size:11px;color:var(--text2)">${u.role}</div></div>
+      <span class="sbdg ${st.cls}">${st.label}</span>
+      <span style="font-size:12px;font-weight:700;color:var(--p);min-width:28px;text-align:right">${pts}pts</span>
+    </div>`;
+  }).join('');
+}
+
+function renderTraffic(){
+  const now=new Date();const dow=now.getDay();
+  const mon=new Date(now);mon.setDate(now.getDate()-(dow===0?6:dow-1));
+  const fri=new Date(mon);fri.setDate(mon.getDate()+4);
+  document.getElementById('week-lbl').textContent=`${dFmt(mon.toISOString().split('T')[0])} - ${dFmt(fri.toISOString().split('T')[0])}`;
+  const dayNames=['Lun','Mar','Mie','Jue','Vie'];
+  document.getElementById('traffic-week').innerHTML=dayNames.map((dn,i)=>{
+    const d=new Date(mon);d.setDate(mon.getDate()+i);
+    const ds=d.toISOString().split('T')[0];
+    const isH=HOLIDAYS.includes(ds);
+    const vacs=vacations.filter(v=>v.start<=ds&&v.end>=ds);
+    const deads=projects.filter(p=>p.deadline===ds&&p.status==="Active");
+    return`<div class="cal-day ${isH?'is-hol':''} ${deads.length?'has-dead':''}">
+      <div class="cal-num">${dn} ${d.getDate()}</div>
+      ${deads.map(p=>`<div class="cal-ev" style="background:var(--rl);color:#A32D2D">${p.name.split(' ')[0]}</div>`).join('')}
+      ${vacs.map(v=>{const u=TEAM.find(x=>x.name===v.name);return`<div class="cal-ev" style="background:var(--pl);color:var(--pm)">${u?.initials} vac.</div>`}).join('')}
+      ${isH?'<div class="cal-ev" style="background:var(--al);color:#854F0B">Festivo</div>':''}
+    </div>`;
+  }).join('');
+  const tw=projects.filter(p=>{if(!p.deadline||p.status!=="Active")return false;const d=dLeft(p.deadline);return d!==null&&d>=0&&d<=7});
+  document.getElementById('traffic-pjs').innerHTML=tw.length?tw.map(pCard).join(''):'<div class="empty">Sin entregas esta semana</div>';
+}
+
+function renderRisk(){
+  const r=projects.filter(p=>(p.risk==="High"||(dLeft(p.deadline)!==null&&dLeft(p.deadline)<=5))&&p.status==="Active");
+  document.getElementById('risk-list').innerHTML=r.length?r.map(pCard).join(''):'<div class="empty"><i class="ti ti-check" style="font-size:22px;display:block;margin-bottom:8px"></i>Sin proyectos en riesgo</div>';
+}
+
+function renderFeedback(){
+  const f=projects.filter(p=>p.fbPending==="Si"&&p.status==="Active");
+  document.getElementById('fb-list').innerHTML=f.length?f.map(pCard).join(''):'<div class="empty">Sin feedback pendiente</div>';
+}
+
+function renderVacations(){
+  const sorted=[...vacations].sort((a,b)=>a.start.localeCompare(b.start));
+  document.getElementById('vac-list').innerHTML=sorted.length?sorted.map(v=>{
+    const u=TEAM.find(x=>x.name===v.name);
+    return`<div class="vac-row">
+      <div class="av" style="background:${u?.color||'#888'};width:30px;height:30px;font-size:10px">${u?.initials||'?'}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600;color:var(--text)">${v.name}${!v.approved?'<span class="chip cdng" style="font-size:9px;margin-left:5px">Pendiente aprobacion</span>':''}</div>
+        <div style="font-size:11px;color:var(--text2)">${dFmt(v.start)} &rarr; ${dFmt(v.end)} &middot; ${v.type}${v.notes?` &middot; ${v.notes}`:''}</div>
+      </div>
+      <button class="btn" style="font-size:11px;padding:4px 8px;color:var(--r)" onclick="delVac(${v.id})"><i class="ti ti-trash"></i></button>
+    </div>`;
+  }).join(''):'<div class="empty">Sin vacaciones registradas</div>';
+
+  const imp=TEAM.map(u=>{
+    const mv=vacations.filter(v=>v.name===u.name);if(!mv.length)return'';
+    const pj=projects.filter(p=>p.status==="Active"&&(p.dc===u.name||p.di===u.name||p.di2===u.name||p.af===u.name));
+    return`<div style="padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px">${u.name} &mdash; ${mv.map(v=>`${dFmt(v.start)}-${dFmt(v.end)}`).join(', ')}</div>
+      ${pj.length?pj.map(p=>`<div style="font-size:11px;color:var(--text2);padding:2px 0">&middot; ${p.name} &mdash; ${p.priority} &mdash; ${p.stage}</div>`).join(''):'<div style="font-size:11px;color:var(--text2)">Sin proyectos activos en ese periodo</div>'}
+    </div>`;
+  }).filter(Boolean).join('');
+  document.getElementById('vac-impact').innerHTML=imp||'<div class="empty">Sin impactos identificados</div>';
+
+  const overlaps=[];
+  for(let i=0;i<vacations.length;i++)for(let j=i+1;j<vacations.length;j++){
+    const a=vacations[i],b=vacations[j];
+    if(a.start<=b.end&&b.start<=a.end){const os=a.start>b.start?a.start:b.start,oe=a.end<b.end?a.end:b.end;overlaps.push(`${a.name} y ${b.name} coinciden: ${dFmt(os)} - ${dFmt(oe)}`)}
+  }
+  document.getElementById('vac-overlap').innerHTML=overlaps.length?overlaps.map(o=>`<div class="alert-i"><i class="ti ti-users" style="color:var(--a);font-size:15px"></i><span>${o}</span></div>`).join(''):'<div class="empty"><i class="ti ti-check" style="font-size:22px;display:block;margin-bottom:8px"></i>Sin solapamientos</div>';
+}
+
+function renderCalendar(){
+  document.getElementById('cal-month-lbl').textContent=`${MONTHS[calMonth]} ${calYear}`;
+  const first=new Date(calYear,calMonth,1);
+  const last=new Date(calYear,calMonth+1,0);
+  let dow=first.getDay();if(dow===0)dow=7;
+  const cells=[];
+  for(let i=1;i<dow;i++){const d=new Date(calYear,calMonth,1-dow+i);cells.push({d,other:true})}
+  for(let d=1;d<=last.getDate();d++)cells.push({d:new Date(calYear,calMonth,d),other:false});
+  while(cells.length%7!==0){const prev=cells[cells.length-1].d;const nd=new Date(prev);nd.setDate(prev.getDate()+1);cells.push({d:nd,other:true})}
+  const todayD=new Date();todayD.setHours(0,0,0,0);
+  document.getElementById('cal-body').innerHTML=cells.map(({d,other})=>{
+    const ds=d.toISOString().split('T')[0];
+    const isT=d.getTime()===todayD.getTime();
+    const isH=HOLIDAYS.includes(ds);
+    const dv=vacations.filter(v=>v.start<=ds&&v.end>=ds);
+    const dd=projects.filter(p=>p.deadline===ds&&p.status==="Active");
+    const cls=['cal-day',other?'other':'',isT?'today':'',dv.length?'has-vac':'',isH?'is-hol':'',dd.length?'has-dead':''].filter(Boolean).join(' ');
+    return`<div class="${cls}">
+      <div class="cal-num">${d.getDate()}</div>
+      ${dd.map(p=>`<div class="cal-ev" style="background:var(--rl);color:#A32D2D">${p.name.split(' ')[0]}</div>`).join('')}
+      ${dv.map(v=>{const u=TEAM.find(x=>x.name===v.name);return`<div class="cal-ev" style="background:var(--pl);color:var(--pm)">${u?.initials}</div>`}).join('')}
+      ${isH?'<div class="cal-ev" style="background:var(--al);color:#854F0B">Fest.</div>':''}
+    </div>`;
+  }).join('');
+}
+
+function renderMetrics(){
+  const act=projects.filter(p=>p.status==="Active");
+  const del=projects.filter(p=>p.status==="Delivered");
+  const avgFb=act.length?Math.round(act.reduce((a,p)=>a+(p.rounds||0),0)/act.length*10)/10:0;
+  const ovl=TEAM.filter(u=>{const{pts}=getWL(u.name,u.type);return pts>=8}).length;
+  document.getElementById('m-kgrid').innerHTML=`
+    <div class="kcard"><div class="klbl">Activos</div><div class="kval vp">${act.length}</div></div>
+    <div class="kcard"><div class="klbl">Entregados</div><div class="kval vt">${del.length}</div></div>
+    <div class="kcard"><div class="klbl">Media rounds FB</div><div class="kval va">${avgFb}</div></div>
+    <div class="kcard"><div class="klbl">Overloaded</div><div class="kval vr">${ovl}</div></div>`;
+  const counts={Small:0,Medium:0,Large:0,XL:0};
+  projects.forEach(p=>{if(p.complexity in counts)counts[p.complexity]++});
+  const max=Math.max(...Object.values(counts),1);
+  const bcolors={Small:"#1D9E75",Medium:"#6C5CE7",Large:"#BA7517",XL:"#E24B4A"};
+  document.getElementById('m-chart').innerHTML=Object.entries(counts).map(([k,v])=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+    <span class="chip ${chipC(k)}" style="width:52px;text-align:center">${k}</span>
+    <div style="flex:1;background:var(--surface2);border-radius:3px;height:7px;overflow:hidden"><div style="width:${Math.round(v/max*100)}%;height:7px;background:${bcolors[k]}"></div></div>
+    <span style="font-size:13px;font-weight:700;min-width:18px;text-align:right;color:var(--text)">${v}</span>
+  </div>`).join('');
+  const dcMax=Math.max(...TEAM.filter(u=>u.type==="dc").map(u=>projects.filter(p=>p.dc===u.name&&p.status==="Active").length),1);
+  document.getElementById('m-dc').innerHTML=TEAM.filter(u=>u.type==="dc").map(u=>{
+    const v=projects.filter(p=>p.dc===u.name&&p.status==="Active").length;
+    return`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <span style="font-size:12px;width:70px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${u.name.split(' ')[0]}</span>
+      <div style="flex:1;background:var(--surface2);border-radius:3px;height:7px;overflow:hidden"><div style="width:${Math.round(v/dcMax*100)}%;height:7px;background:${u.color}"></div></div>
+      <span style="font-size:13px;font-weight:700;min-width:18px;text-align:right;color:var(--text)">${v}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderAll(){renderDash();renderProjects();renderWorkload();renderTraffic();renderRisk();renderFeedback();renderVacations();renderCalendar();renderMetrics()}
+
+function go(v,el){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('on'));
+  document.getElementById('view-'+v).classList.add('on');
+  if(el)el.classList.add('on');
+  const T={dashboard:'Dashboard ejecutivo',projects:'Proyectos',workload:'Workload del equipo',traffic:'Weekly Traffic Board',risk:'Proyectos en riesgo',feedback:'Feedback pendiente',vacations:'Vacaciones del equipo',calendar:'Calendario',metrics:'Metricas del equipo'};
+  document.getElementById('ptitle').textContent=T[v]||v;
+}
+
+function fpj(f,el){pfilt=f;document.querySelectorAll('.tab-bar .tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');renderProjects()}
+function fst(v){psfilt=v;renderProjects()}
+function prevMonth(){calMonth--;if(calMonth<0){calMonth=11;calYear--}renderCalendar()}
+function nextMonth(){calMonth++;if(calMonth>11){calMonth=0;calYear++}renderCalendar()}
+
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
+
+function closeModal(){document.getElementById('modal-root').innerHTML=''}
+document.getElementById('modal-root').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal()});
+
+function projForm(p=null){
+  const isEdit=!!p;
+  return`<div class="fr"><div class="fg"><label class="fl">Nombre del proyecto *</label><input class="fi" id="f-name" placeholder="Ej: Coca-Cola Verano" value="${p?.name||''}"></div>
+    <div class="fg"><label class="fl">Cliente *</label><input class="fi" id="f-client" placeholder="Nombre del cliente" value="${p?.client||''}"></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Cuenta responsable</label><select class="fi" id="f-acc">${['Sara M.','Luis G.','Ana P.','Pedro R.','Cuenta 5'].map(a=>`<option${p?.account===a?' selected':''}>${a}</option>`).join('')}</select></div>
+    <div class="fg"><label class="fl">Director Creativo *</label><select class="fi" id="f-dc">${TEAM.filter(u=>u.type==="dc").map(u=>`<option${(p?.dc||CU.name)===u.name?' selected':''}>${u.name}</option>`).join('')}</select></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Diseñador Industrial</label><select class="fi" id="f-di"><option value="">— No aplica —</option>${TEAM.filter(u=>u.type==="di").map(u=>`<option${p?.di===u.name?' selected':''}>${u.name}</option>`).join('')}</select></div>
+    <div class="fg"><label class="fl">Arte Final</label><select class="fi" id="f-af"><option value="">— No aplica —</option>${TEAM.filter(u=>u.type==="af").map(u=>`<option${p?.af===u.name?' selected':''}>${u.name}</option>`).join('')}</select></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Complejidad</label><select class="fi" id="f-cx">${['Small','Medium','Large','XL'].map(c=>`<option${p?.complexity===c?' selected':''}>${c}</option>`).join('')}</select></div>
+    <div class="fg"><label class="fl">Prioridad</label><select class="fi" id="f-pr">${['P1','P2','P3'].map(pr=>`<option${p?.priority===pr?' selected':''}>${pr}</option>`).join('')}</select></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Subetapa</label><select class="fi" id="f-st">${STAGES.map(s=>`<option${p?.stage===s?' selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="fg"><label class="fl">Riesgo</label><select class="fi" id="f-rk">${['Low','Medium','High'].map(r=>`<option${p?.risk===r?' selected':''}>${r}</option>`).join('')}</select></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Fecha entrega</label><input type="date" class="fi" id="f-dl" value="${p?.deadline||''}"></div>
+    <div class="fg"><label class="fl">Ciudad</label><select class="fi" id="f-ci">${['MAD','VAL','BOG','Multi'].map(c=>`<option${p?.city===c?' selected':''}>${c}</option>`).join('')}</select></div></div>
+  <div class="fr"><div class="fg"><label class="fl">FB pendiente</label><select class="fi" id="f-fb">${['No','Si'].map(v=>`<option${p?.fbPending===v?' selected':''}>${v}</option>`).join('')}</select></div>
+    <div class="fg"><label class="fl">Rounds de feedback</label><input type="number" class="fi" id="f-rounds" min="0" value="${p?.rounds||0}"></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Freelancer necesario</label><select class="fi" id="f-fl">${['No','Si'].map(v=>`<option${p?.freelancer===v?' selected':''}>${v}</option>`).join('')}</select></div>
+    <div class="fg"><label class="fl">Estado</label><select class="fi" id="f-status">${['Active','On Hold','Delivered','Archived'].map(s=>`<option${p?.status===s?' selected':''}>${s}</option>`).join('')}</select></div></div>
+  <div class="fg"><label class="fl">Notas</label><input class="fi" id="f-notes" placeholder="Contexto relevante..." value="${p?.notes||''}"></div>`;
+}
+
+function showModal(id,data=null){
+  const root=document.getElementById('modal-root');
+  if(id==='user-modal'){
+    root.innerHTML=`<div class="overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal" style="width:300px">
+        <div class="mh"><div class="mt">Cambiar usuario</div><button class="xbtn" onclick="closeModal()"><i class="ti ti-x"></i></button></div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Ve la app desde la perspectiva de cada miembro del equipo</div>
+        ${TEAM.map((u,i)=>`<div onclick="switchUser(${i})" style="display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:var(--radius);cursor:pointer;${CU.name===u.name?'background:var(--surface2)':''}">
+          <div class="av" style="background:${u.color};width:30px;height:30px;font-size:11px">${u.initials}</div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--text)">${u.name}</div><div style="font-size:11px;color:var(--text2)">${u.role}</div></div>
+          ${CU.name===u.name?'<i class="ti ti-check" style="color:var(--p)"></i>':''}
+        </div>`).join('')}
+      </div></div>`;
+  } else if(id==='proj-modal'){
+    root.innerHTML=`<div class="overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal"><div class="mh"><div class="mt">Nuevo proyecto</div><button class="xbtn" onclick="closeModal()"><i class="ti ti-x"></i></button></div>
+      ${projForm()}
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+        <button class="btn" onclick="closeModal()">Cancelar</button>
+        <button class="btn btnp" onclick="addProj()"><i class="ti ti-plus"></i>Crear proyecto</button>
+      </div></div></div>`;
+  } else if(id==='edit-proj-modal'&&data){
+    root.innerHTML=`<div class="overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal"><div class="mh"><div class="mt">Editar proyecto</div><button class="xbtn" onclick="closeModal()"><i class="ti ti-x"></i></button></div>
+      ${projForm(data)}
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+        <button class="btn" style="color:var(--r)" onclick="delProj(${data.id})"><i class="ti ti-trash"></i>Eliminar</button>
+        <button class="btn" onclick="closeModal()">Cancelar</button>
+        <button class="btn btnp" onclick="saveProj(${data.id})"><i class="ti ti-check"></i>Guardar cambios</button>
+      </div></div></div>`;
+  } else if(id==='vac-modal'){
+    root.innerHTML=`<div class="overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal" style="width:420px"><div class="mh"><div class="mt">Registrar vacaciones</div><button class="xbtn" onclick="closeModal()"><i class="ti ti-x"></i></button></div>
+      <div class="fg"><label class="fl">Persona</label><select class="fi" id="v-who" onchange="checkVac()">${TEAM.map(u=>`<option${u.name===CU.name?' selected':''}>${u.name}</option>`).join('')}</select></div>
+      <div class="fg"><label class="fl">Tipo de ausencia</label><select class="fi" id="v-type"><option>Vacaciones</option><option>Baja medica</option><option>Dia personal</option><option>Formacion</option><option>Otro</option></select></div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Fecha inicio *</label><input type="date" class="fi" id="v-start" onchange="checkVac()"></div>
+        <div class="fg"><label class="fl">Fecha fin *</label><input type="date" class="fi" id="v-end" onchange="checkVac()"></div>
+      </div>
+      <div class="fg"><label class="fl">Notas (opcional)</label><input class="fi" id="v-notes" placeholder="Ej: Semana de playa..."></div>
+      <div id="v-warn" style="margin-bottom:10px"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn" onclick="closeModal()">Cancelar</button>
+        <button class="btn btnp" onclick="addVac()"><i class="ti ti-check"></i>Registrar</button>
+      </div></div></div>`;
+  }
+}
+
+function checkVac(){
+  const who=document.getElementById('v-who')?.value;
+  const start=document.getElementById('v-start')?.value;
+  const end=document.getElementById('v-end')?.value;
+  const warn=document.getElementById('v-warn');
+  if(!who||!start||!end||!warn)return;
+  const pj=projects.filter(p=>p.status==="Active"&&(p.dc===who||p.di===who||p.di2===who||p.af===who)&&p.deadline&&p.deadline>=start&&p.deadline<=end);
+  const ov=vacations.filter(v=>v.name!==who&&v.start<=end&&v.end>=start);
+  let html='';
+  if(pj.length)html+=`<div class="alert-i" style="margin-bottom:6px"><i class="ti ti-alert-triangle" style="color:var(--r);font-size:15px"></i><span style="font-size:12px"><b>Conflicto de deadline:</b> ${pj.map(p=>p.name).join(', ')} tienen entrega en este periodo</span></div>`;
+  if(ov.length)html+=`<div class="alert-i"><i class="ti ti-users" style="color:var(--a);font-size:15px"></i><span style="font-size:12px"><b>Tambien de vacaciones:</b> ${ov.map(v=>v.name).join(', ')}</span></div>`;
+  warn.innerHTML=html;
+}
+
+function getFormData(){
+  return{
+    name:document.getElementById('f-name').value.trim(),
+    client:document.getElementById('f-client').value.trim(),
+    account:document.getElementById('f-acc').value,
+    dc:document.getElementById('f-dc').value,
+    di:document.getElementById('f-di').value,
+    di2:'',
+    af:document.getElementById('f-af').value,
+    complexity:document.getElementById('f-cx').value,
+    priority:document.getElementById('f-pr').value,
+    stage:document.getElementById('f-st').value,
+    risk:document.getElementById('f-rk').value,
+    status:document.getElementById('f-status').value,
+    deadline:document.getElementById('f-dl').value,
+    rounds:parseInt(document.getElementById('f-rounds').value)||0,
+    fbPending:document.getElementById('f-fb').value,
+    freelancer:document.getElementById('f-fl').value,
+    city:document.getElementById('f-ci').value,
+    notes:document.getElementById('f-notes').value,
+  };
+}
+
+function addProj(){
+  const d=getFormData();
+  if(!d.name||!d.client){toast('Nombre y cliente son obligatorios');return}
+  projects.push({id:nid++,...d});
+  sp();closeModal();renderAll();toast('Proyecto creado');
+}
+
+function editProj(id){
+  const p=projects.find(x=>x.id===id);if(!p)return;
+  showModal('edit-proj-modal',p);
+}
+
+function saveProj(id){
+  const d=getFormData();
+  if(!d.name||!d.client){toast('Nombre y cliente son obligatorios');return}
+  const idx=projects.findIndex(x=>x.id===id);
+  if(idx>=0)projects[idx]={...projects[idx],...d};
+  sp();closeModal();renderAll();toast('Proyecto actualizado');
+}
+
+function delProj(id){
+  if(!confirm('Eliminar este proyecto?'))return;
+  projects=projects.filter(x=>x.id!==id);
+  sp();closeModal();renderAll();toast('Proyecto eliminado');
+}
+
+function addVac(){
+  const who=document.getElementById('v-who').value;
+  const start=document.getElementById('v-start').value;
+  const end=document.getElementById('v-end').value;
+  if(!start||!end){toast('Las fechas son obligatorias');return}
+  if(end<start){toast('La fecha fin debe ser posterior al inicio');return}
+  vacations.push({id:nvid++,name:who,start,end,type:document.getElementById('v-type').value,approved:false,notes:document.getElementById('v-notes').value});
+  sp();closeModal();renderAll();toast('Vacaciones registradas');
+}
+
+function delVac(id){
+  if(!confirm('Eliminar estas vacaciones?'))return;
+  vacations=vacations.filter(v=>v.id!==id);
+  sp();renderVacations();renderDash();toast('Vacaciones eliminadas');
+}
+
+function switchUser(i){
+  CU=TEAM[i];
+  document.getElementById('av-main').textContent=CU.initials;
+  document.getElementById('av-main').style.background=CU.color;
+  document.getElementById('wn-main').textContent=CU.name;
+  document.getElementById('wr-main').textContent=CU.role;
+  closeModal();pfilt='mine';renderAll();toast(`Hola, ${CU.name.split(' ')[0]}`);
+}
+
+renderAll();
+</script>
+</body>
+</html>
